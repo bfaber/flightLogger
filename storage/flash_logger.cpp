@@ -318,18 +318,18 @@ void FlashLogger::dump() const {
                     j * sizeof(sample),
                 sizeof(sample));
 
-            printf("S,%lu,%lu,%lu,%lu,%lu,%lu\n",
+            printf("S,%lu,%lu,%lu,%d,%d,%d\n",
                 static_cast<unsigned long>(
                     sample.timestamp_us),
                 static_cast<unsigned long>(
                     sample.pressure_adc),
                 static_cast<unsigned long>(
                     sample.temperature_adc),
-                static_cast<unsigned long>(
+                static_cast<int>(
                     sample.acceleration_x_adc),
-                static_cast<unsigned long>(
+                static_cast<int>(
                     sample.acceleration_y_adc),
-                static_cast<unsigned long>(
+                static_cast<int>(
                     sample.acceleration_z_adc)
                 );
         }
