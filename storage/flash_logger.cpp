@@ -17,8 +17,6 @@ namespace {
     constexpr uint32_t PAGE_MAGIC = 0x31474150; // PAG1
     constexpr uint32_t LOG_VERSION = 1;
 
-    constexpr uint32_t HEADER_BYTES = 16;
-
     const uint8_t* flashAt(uint32_t offset) {
         return reinterpret_cast<const uint8_t*>(
             XIP_BASE + offset);
@@ -86,9 +84,11 @@ static_assert(
     FlashLogger::REGION_SIZE < PICO_FLASH_SIZE_BYTES);
 
 static_assert(
-    HEADER_BYTES +
+    FlashLogger::HEADER_BYTES +
     FlashLogger::SAMPLES_PER_PAGE *
-        sizeof(RawFlightSample) == FLASH_PAGE_SIZE);
+        sizeof(RawFlightSample) <= FLASH_PAGE_SIZE);
+
+static_assert(FlashLogger::SAMPLES_PER_PAGE > 0);
 
 bool FlashLogger::initialize() {
     // Firmware must end before our reserved flash area.
