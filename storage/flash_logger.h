@@ -10,8 +10,10 @@
 
 class FlashLogger {
 public:
-    static constexpr uint32_t HEADER_BYTES = 16;
+    static constexpr uint32_t HEADER_BYTES = 16; // metadata for each page, including magic, version
     static constexpr uint32_t REGION_SIZE = 64 * 1024;
+    // The flash region is at the end of flash, so that it doesn't overlap with the firmware.
+    // REGION_OFFSET is REGION_SIZE bytes before the end of flash.
     static constexpr uint32_t REGION_OFFSET =
         PICO_FLASH_SIZE_BYTES - REGION_SIZE;
 
