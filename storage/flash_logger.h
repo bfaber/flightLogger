@@ -27,6 +27,12 @@ public:
     static_assert(HEADER_BYTES < FLASH_PAGE_SIZE);
     static_assert(SAMPLES_PER_PAGE > 0);
     static_assert(std::is_trivially_copyable_v<RawFlightSample>);
+    static_assert(
+        FlashLogger::HEADER_BYTES +
+        FlashLogger::SAMPLES_PER_PAGE *
+            sizeof(RawFlightSample) <= FLASH_PAGE_SIZE);
+
+static_assert(FlashLogger::SAMPLES_PER_PAGE > 0);
 
     bool initialize();
     bool start(const uint8_t (&calibration)[21]);

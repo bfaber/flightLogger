@@ -120,7 +120,7 @@ def main():
 
     compensated = [
         compensate(pressure, temperature, calibration)
-        for _, pressure, temperature in samples
+        for _, pressure, temperature, _ in samples
     ]
 
     baseline_count = min(50, len(compensated))
@@ -130,12 +130,14 @@ def main():
 
     rows = []
 
-    for (timestamp, raw_p, raw_t), (pressure, temp) \
+    for (timestamp, raw_p, raw_t, accel), (pressure, temp) \
             in zip(samples, compensated):
 
         altitude_m = 44330.0 * (
             1.0 - (pressure / reference_pa)**0.19029496
         )
+
+        x, y, z = accel
 
         rows.append({
             "time_s": timestamp / 1_000_000,
@@ -144,6 +146,13 @@ def main():
             "pressure_hpa": pressure / 100.0,
             "temperature_f": temp * 1.8 + 32.0,
             "altitude_ft": altitude_m * 3.28084,
+            "accel_x_adc": x,
+            "accel_y_adc": y,
+            "accel_z_adc": z,
+            "accel_x_g": x * .049,
+            "accel_y_g": y * .049,
+            "accel_z_g": z * .049,
+            "accel_magnitude_g": math.sqrt((x * .049)**2 + (y * .049)**2 + (z * .049)**2),
         })
 
     with open(args.output, "w", newline="") as f:
