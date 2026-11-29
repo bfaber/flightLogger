@@ -3,19 +3,28 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <type_traits>
 
 #include "hardware/flash.h"
 #include "raw_flight_sample.h"
 
 class FlashLogger {
 public:
+    static constexpr uint32_t HEADER_BYTES = 16;
     static constexpr uint32_t REGION_SIZE = 64 * 1024;
     static constexpr uint32_t REGION_OFFSET =
         PICO_FLASH_SIZE_BYTES - REGION_SIZE;
 
-    static constexpr uint32_t SAMPLES_PER_PAGE = 20;
+    static constexpr uint32_t SAMPLES_PER_PAGE = (FLASH_PAGE_SIZE - HEADER_BYTES) / sizeof(RawFlightSample);
     static constexpr uint32_t MAX_PAGES =
         REGION_SIZE / FLASH_PAGE_SIZE - 1;
+    
+    static_assert(REGION_SIZE % FLASH_SECTOR_SIZE == 0);
+    static_assert(REGION_SIZE < PICO_FLASH_SIZE_BYTES);
+    static_assert(REGION_OFFSET % FLASH_SECTOR_SIZE == 0);
+    static_assert(HEADER_BYTES < FLASH_PAGE_SIZE);
+    static_assert(SAMPLES_PER_PAGE > 0);
+    static_assert(std::is_trivially_copyable_v<RawFlightSample>);
 
     bool initialize();
     bool start(const uint8_t (&calibration)[21]);

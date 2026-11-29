@@ -47,6 +47,15 @@ int main() {
         }
     }
 
+    ADXL375 accelerometer(i2c1, 0x53);
+
+    if (!accelerometer.initialize()) {
+        while (true) {
+            printf("ADXL375 initialization failed\n");
+            sleep_ms(1000);
+        }
+    }
+
     FlashLogger logger;
 
     if (!logger.initialize()) {
@@ -56,7 +65,7 @@ int main() {
         }
     }
 
-    FlightComputer computer(barometer);
+    FlightComputer computer(barometer, accelerometer);
 
     printf("Flight recorder ready.\n");
     printCommands();
