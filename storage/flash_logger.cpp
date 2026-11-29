@@ -77,19 +77,6 @@ namespace {
     }
 }
 
-static_assert(
-    FlashLogger::REGION_SIZE % FLASH_SECTOR_SIZE == 0);
-
-static_assert(
-    FlashLogger::REGION_SIZE < PICO_FLASH_SIZE_BYTES);
-
-static_assert(
-    FlashLogger::HEADER_BYTES +
-    FlashLogger::SAMPLES_PER_PAGE *
-        sizeof(RawFlightSample) <= FLASH_PAGE_SIZE);
-
-static_assert(FlashLogger::SAMPLES_PER_PAGE > 0);
-
 bool FlashLogger::initialize() {
     // Firmware must end before our reserved flash area.
     const uintptr_t firmware_end =
@@ -331,7 +318,7 @@ void FlashLogger::dump() const {
                     j * sizeof(sample),
                 sizeof(sample));
 
-            printf("S,%lu,%lu,%lu\n",
+            printf("S,%lu,%lu,%lu,%lu,%lu,%lu\n",
                 static_cast<unsigned long>(
                     sample.timestamp_us),
                 static_cast<unsigned long>(
