@@ -93,10 +93,10 @@ def read_dump(path):
             calibration = decode_calibration(line[4:])
 
         elif line.startswith("S,"):
-            _, ts, pressure, temperature = line.split(",")
+            _, ts, pressure, temperature, accel_x, accel_y, accel_z = line.split(",")
 
             samples.append((
-                int(ts), int(pressure), int(temperature)
+                int(ts), int(pressure), int(temperature), (int(accel_x), int(accel_y), int(accel_z))
             ))
 
     if calibration is None:

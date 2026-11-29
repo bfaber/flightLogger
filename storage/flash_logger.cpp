@@ -337,7 +337,14 @@ void FlashLogger::dump() const {
                 static_cast<unsigned long>(
                     sample.pressure_adc),
                 static_cast<unsigned long>(
-                    sample.temperature_adc));
+                    sample.temperature_adc),
+                static_cast<unsigned long>(
+                    sample.acceleration_x_adc),
+                static_cast<unsigned long>(
+                    sample.acceleration_y_adc),
+                static_cast<unsigned long>(
+                    sample.acceleration_z_adc)
+                );
         }
 
         if (count < SAMPLES_PER_PAGE)
