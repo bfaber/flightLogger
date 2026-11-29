@@ -128,6 +128,8 @@ int main() {
             time_reached(next_sample)) {
 
             const uint64_t now = time_us_64();
+            next_sample =
+                make_timeout_time_us(SAMPLE_INTERVAL_US);
 
             RawFlightSample sample{};
 
@@ -141,11 +143,13 @@ int main() {
                 }
             }
 
-            next_sample =
-                make_timeout_time_us(SAMPLE_INTERVAL_US);
+        } else {
+            // we sleep in the else bc if we are not recording, 
+            // we don't want to peg the cpu.
+            // If we are recording, we only want to sleep if we're ahead of schedule.
+            sleep_us(SAMPLE_INTERVAL_US / 100);
         }
-
-        sleep_ms(1);
+        
     }
 }
 
