@@ -27,11 +27,11 @@ I2CDevice::I2CDevice(i2c_inst_t* i2c, uint8_t address)
 bool
 I2CDevice::readRegisters(uint8_t reg, uint8_t* data, size_t length) 
 {
-    if (i2c_write_blocking(i2c_, address_, &reg, 1, true) != 1)
+    if (i2c_write_timeout_us(i2c_, address_, &reg, 1, true, 5000) != 1)
         return false;
 
-    return i2c_read_blocking(
-        i2c_, address_, data, length, false
+    return i2c_read_timeout_us(
+        i2c_, address_, data, length, false, 5000
     ) == static_cast<int>(length);
 }
 
@@ -39,8 +39,8 @@ bool
 I2CDevice::writeRegister(uint8_t reg, uint8_t value) {
     uint8_t data[] = {reg, value};
 
-    return i2c_write_blocking(
-        i2c_, address_, data, 2, false
+    return i2c_write_timeout_us(
+        i2c_, address_, data, 2, false, 5000
     ) == 2;
 }
 

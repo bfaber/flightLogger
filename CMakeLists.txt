@@ -39,6 +39,7 @@ add_subdirectory(tools/adxl375_test)
 
 add_executable(flight_data
     src/main.cpp
+    src/status_led.cpp
     src/flight_computer.cpp
     sensors/bmp390.cpp
     sensors/adxl375.cpp
@@ -64,7 +65,11 @@ target_link_libraries(flight_data
         pico_stdlib
         hardware_i2c
         hardware_flash
-        pico_flash)
+        pico_flash
+        hardware_pio
+        hardware_clocks)
+
+pico_generate_pio_header(flight_data ${CMAKE_CURRENT_LIST_DIR}/src/status_led.pio)
 
 pico_add_extra_outputs(flight_data)
 
