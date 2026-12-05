@@ -166,16 +166,38 @@ bool FlashLogger::programPage(
         flashAt(offset), data, FLASH_PAGE_SIZE) == 0;
 }
 
-bool FlashLogger::start(
-    const uint8_t (&calibration)[21]) {
+/**
+ * Examines the entire flash region to determine if it is erased (all 0xFF).
+ */
+bool FlashLogger::isErased() const {
+    if (!available_)
+        return false;
+    const uint8_t* data = flashAt(REGION_OFFSET);
+    for (uint32_t i = 0; i < REGION_SIZE; ++i) {
+        if (data[i] != 0xFF)
+            return false;
+    }
+    return true;
+}
 
+bool FlashLogger::erase() {
     if (!available_ || recording_)
         return false;
-
     uint32_t offset = REGION_OFFSET;
+    if (flash_safe_execute(eraseCallback, &offset, 1000) != PICO_OK ||
+        !isErased()) {
+        initialize(); // Reconstruct whatever remains readable.
+        return false;
+    }
+    next_page_ = 1;
+    committed_samples_ = 0;
+    preparePage();
+    return true;
+}
 
-    if (flash_safe_execute(
-            eraseCallback, &offset, 1000) != PICO_OK)
+bool FlashLogger::start(
+    const uint8_t (&calibration)[21]) {
+    if (!available_ || recording_ || !isErased())
         return false;
 
     uint8_t header[FLASH_PAGE_SIZE];
@@ -246,6 +268,8 @@ bool FlashLogger::append(
         }
     }
 
+    if (full())
+        recording_ = false;
     return true;
 }
 
@@ -280,6 +304,10 @@ void FlashLogger::printInfo() const {
 }
 
 void FlashLogger::dump() const {
+    if (!available_) {
+        printf("Flash logger unavailable.\n");
+        return;
+    }
     if (recording_) {
         printf("Stop recording before dumping.\n");
         return;
